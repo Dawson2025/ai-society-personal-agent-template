@@ -1,0 +1,29 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
+      - name: Verify standalone constraint (no cross-tier imports)
+        run: |
+          if grep -rE "from agent|short_ai_society|mirror_archive|user_accounts|user_polls" personal_agent.py tests/; then
+            echo "FAIL: cross-tier reference detected in personal_agent.py or tests/"
+            exit 1
+          fi
+          echo "OK: no cross-tier references"
+      - name: Run tests
+        run: python -m pytest tests/ -v

@@ -1,0 +1,37 @@
+# Personal Agent — Linux user service template.
+#
+# 1. Copy this file to ~/.config/systemd/user/personal-agent.service
+# 2. Replace each ${PLACEHOLDER} with a real value, OR use envsubst:
+#       envsubst < personal-agent.service.template \
+#         > ~/.config/systemd/user/personal-agent.service
+#    First, export the placeholders:
+#       export REPO_DIR=/home/youruser/personal_agent_template
+#       export ENV_FILE=/home/youruser/personal_agent_template/.env
+# 3. Enable + start:
+#       loginctl enable-linger $USER       # keeps user services running across logouts
+#       systemctl --user daemon-reload
+#       systemctl --user enable --now personal-agent.service
+# 4. View logs:
+#       journalctl --user -u personal-agent -f
+
+[Unit]
+Description=Personal Agent (self-hosted Discord AI agent)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=${REPO_DIR}
+EnvironmentFile=${ENV_FILE}
+ExecStart=/usr/bin/env python3 ${REPO_DIR}/personal_agent.py
+Restart=on-failure
+RestartSec=5
+# Hardening — don't read anywhere it doesn't need to.
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/personal-agent
+
+[Install]
+WantedBy=default.target

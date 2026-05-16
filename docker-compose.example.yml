@@ -1,0 +1,24 @@
+# Personal Agent — example docker-compose for one-command deployment.
+#
+# Copy this to `docker-compose.yml`, edit the CONTEXT_DIR host path,
+# then: docker compose up -d
+#
+# The context directory is mounted READ-ONLY. The agent never writes
+# to it.
+
+services:
+  personal-agent:
+    build: .
+    image: personal-agent:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CONTEXT_DIR: /context
+      LOG_DIR: /var/log/personal-agent
+    volumes:
+      # EDIT THIS HOST PATH to point at your real context directory
+      - /absolute/path/to/your/context:/context:ro
+      - personal-agent-logs:/var/log/personal-agent
+
+volumes:
+  personal-agent-logs:
